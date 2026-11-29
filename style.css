@@ -353,3 +353,6 @@ select.inline { border: 1px solid var(--line); background: var(--panel); border-
 [data-system="未分类"] { --system-color: var(--system-unclassified); }
 .chip.system-chip { background: var(--system-color); color: #fff; border: 0; }
 .card[data-system] { border-left: 3px solid var(--system-color); }
+
+.prompt-item + .prompt-item { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.prompt-item > button { margin-top: 8px; }
