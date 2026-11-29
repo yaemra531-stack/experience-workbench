@@ -994,7 +994,32 @@ function openSettings() {
   $('#sClose', m).addEventListener('click', closeModal);
   $('#sJson', m).addEventListener('click', () => download(`经验工作台-完整数据-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({version: 1, entries: S.entries, not_duplicates: S.notDup}, null, 1)));
   $('#sRestore', m).addEventListener('click', () => $('#sRestoreFile', m).click());
-  $('#sRestoreFile', m).addEventListener('change', async ev => { try { const d = JSON.parse(await ev.target.files[0].text()); const r = await api('POST', '/api/restore-json', {entries: d.entries || d, not_duplicates: d.not_duplicates || []}); await loadState(); renderAll(); toast(`恢复完成：新增 ${r.added} 条，已存在跳过 ${r.skipped} 条`); } catch (err) { toast('恢复失败：' + err.message, true); } });
+  $('#sRestoreFile', m).addEventListener('change', async ev => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data?.app === 'creation-workbench') {
+        throw new Error('这是创作备份，请到「创作工作台 → 导入创作备份」恢复');
+      }
+      const entries = Array.isArray(data) ? data : data?.entries;
+      if (!Array.isArray(entries)) throw new Error('请选择有效的经验备份 JSON 文件');
+      if (!Array.isArray(data) && data.not_duplicates !== undefined && !Array.isArray(data.not_duplicates)) {
+        throw new Error('经验备份中的不重复标记格式无效');
+      }
+      const r = await api('POST', '/api/restore-json', {
+        entries,
+        not_duplicates: Array.isArray(data) ? [] : (data.not_duplicates || []),
+      });
+      await loadState();
+      renderAll();
+      toast(`恢复完成：新增 ${r.added} 条，已存在跳过 ${r.skipped} 条`);
+    } catch (err) {
+      toast('恢复失败：' + err.message, true);
+    } finally {
+      ev.target.value = '';
+    }
+  });
 }
 
 // ============================================================ 动作
