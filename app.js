@@ -244,8 +244,18 @@ function renderList() {
       : `<div class="card-title muted">${hl(snippetAround(e.raw, ts, 80), ts)}</div>`;
     let sub = '';
     if (ts.length && !matchQ({ conclusion: e.conclusion, tags: [] }, ts)) {
-      const where = [['为什么', e.why], ['怎么做', e.how], ['原文', e.raw]].find(([, v]) => matchQ({ conclusion: v || '', tags: [] }, ts));
-      if (where) sub = `<div class="card-how"><b>${where[0]}：</b>${hl(snippetAround(where[1], ts), ts)}</div>`;
+      const where = [['为什么', e.why], ['应用场景', e.scene], ['SOP', e.sop], ['快速复用', e.reuse], ['怎么做', e.how], ['原文', e.raw]].find(([, v]) => matchQ({ conclusion: v || '', tags: [] }, ts));
+      if (where) {
+        let excerpt = where[1];
+        if (where[0] === 'SOP') {
+          const lines = String(excerpt).split('\n');
+          excerpt = lines.find(line => ts.some(t => line.toLowerCase().includes(t))) || excerpt;
+        }
+        let snippet = snippetAround(excerpt, ts, 100);
+        const step = where[0] === 'SOP' && String(excerpt).match(/^\s*(\d+[.、）)])/);
+        if (step && !snippet.startsWith(step[1])) snippet = step[1] + ' ' + snippet;
+        sub = `<div class="card-how"><b>${where[0]}：</b>${hl(snippet, ts)}</div>`;
+      }
     } else if (e.how) sub = `<div class="card-how"><b>怎么做：</b>${esc(String(e.how).replace(/\s+/g, ' ').slice(0, 90))}</div>`;
     const chips = [];
     if (e.status === 'inbox') chips.push('<span class="chip inbox">待整理</span>');
@@ -702,8 +712,9 @@ function openCapture(prefill = '') {
       const e = entries[0];
       const tags = $('#cTags', m).value.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
       const source = $('#cSource', m).value;
+      const selectedSystem = $('#cSystem', m).value;
       ta.dataset.saved = '1'; closeModal();
-      S.editing = { id: null, focus: null, draft: { type, system: e.system || '', scene: e.scene || '', sop: e.sop || '', reuse: e.reuse || '', conclusion: e.conclusion, why: e.why, how: e.how, raw, prompt:'', tags, source: e.source || source } };
+      S.editing = { id: null, focus: null, draft: { type, system: e.system || selectedSystem, scene: e.scene || '', sop: e.sop || '', reuse: e.reuse || '', conclusion: e.conclusion, why: e.why, how: e.how, raw, prompt:'', tags, source: e.source || source } };
       renderDetail(); saveDraft();
       toast('已识别，请检查后保存');
     } catch (err) { toast('识别失败：' + err.message, true); }
@@ -868,7 +879,7 @@ function openImport() {
     $('#impCancel', m).addEventListener('click', closeModal);
     $('#impGo', m).addEventListener('click', async () => {
       const items = sel.map((e) => {
-        const base = { conclusion: e.conclusion, why: e.why, how: e.how, system: e.system || '', scene: e.scene || '', sop: e.sop || '', reuse: e.reuse || '', raw: e.raw, prompt: e.prompt, prompt_present: e.prompt_present, tags: e.tags, type: e.type || undefined, source_file: e.source_file, source_text: e.source_text, source_hash: e.source_hash, id: e.id, created: e.created, source: e.source || '导入' };
+        const base = { conclusion: e.conclusion, why: e.why, how: e.how, system: e.system || selectedSystem, scene: e.scene || '', sop: e.sop || '', reuse: e.reuse || '', raw: e.raw, prompt: e.prompt, prompt_present: e.prompt_present, tags: e.tags, type: e.type || undefined, source_file: e.source_file, source_text: e.source_text, source_hash: e.source_hash, id: e.id, created: e.created, source: e.source || '导入' };
         if (e.status) base.status = e.status;
         if (e.match.status === 'changed' || e.match.status === 'same') return { ...base, action: 'update', target_id: e.match.match_id };
         return { ...base, action: 'create' };
@@ -978,12 +989,12 @@ function entryToMd(e) {
 function openSettings() {
   const m = openModal(`<h3>设置与备份</h3><div class="sub">数据只保存在当前浏览器，不会自动同步。清除浏览器数据可能导致记录丢失，请定期下载备份。</div>
     <div class="kv"><div class="k">经验总数</div><div class="v">${S.entries.length}（含回收站）</div></div>
-    <div class="row"><button class="btn primary" id="sJson">下载完整数据（JSON）</button><button class="btn" id="sRestore">从 JSON 恢复…</button><input type="file" id="sRestoreFile" accept=".json" hidden></div>
-    <div class="actions"><button class="btn" id="sClose">关闭</button></div>`);
+    <div class="row"><button class="btn primary" id="sJson">下载经验备份（JSON）</button><button class="btn" id="sRestore">从 JSON 恢复…</button><input type="file" id="sRestoreFile" accept=".json" hidden></div>
+    <div class="sub">创作记录请到创作工作台 → 备份创作数据。</div><div class="actions"><button class="btn" id="sClose">关闭</button></div>`);
   $('#sClose', m).addEventListener('click', closeModal);
   $('#sJson', m).addEventListener('click', () => download(`经验工作台-完整数据-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({version: 1, entries: S.entries, not_duplicates: S.notDup}, null, 1)));
   $('#sRestore', m).addEventListener('click', () => $('#sRestoreFile', m).click());
-  $('#sRestoreFile', m).addEventListener('change', async ev => { try { const d = JSON.parse(await ev.target.files[0].text()); const r = await api('POST', '/api/restore-json', {entries: d.entries || d}); await loadState(); renderAll(); toast(`恢复完成：新增 ${r.added} 条，已存在跳过 ${r.skipped} 条`); } catch (err) { toast('恢复失败：' + err.message, true); } });
+  $('#sRestoreFile', m).addEventListener('change', async ev => { try { const d = JSON.parse(await ev.target.files[0].text()); const r = await api('POST', '/api/restore-json', {entries: d.entries || d, not_duplicates: d.not_duplicates || []}); await loadState(); renderAll(); toast(`恢复完成：新增 ${r.added} 条，已存在跳过 ${r.skipped} 条`); } catch (err) { toast('恢复失败：' + err.message, true); } });
 }
 
 // ============================================================ 动作
@@ -1018,7 +1029,7 @@ async function act(name) {
     }
     case 'restore': { const r = await api('POST', `/api/entries/${e.id}/restore`); upsertLocal(r.entry); renderAll(); toast('已恢复'); break; }
     case 'destroy': {
-      if (!confirm('彻底删除后无法在工作台里恢复（自动备份里仍有记录）。确定吗？')) return;
+      if (!confirm('彻底删除后无法从回收站恢复。建议先下载经验备份。确定删除吗？')) return;
       await api('DELETE', '/api/entries/' + e.id); S.entries = S.entries.filter((x) => x.id !== e.id); S.selectedId = null; renderAll(); toast('已彻底删除'); break;
     }
   }

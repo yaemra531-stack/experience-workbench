@@ -536,6 +536,15 @@ class Handler(SimpleHTTPRequestHandler):
                     continue
                 S.data["entries"].append(e)
                 added += 1
+            known_pairs = {tuple(sorted(pair)) for pair in S.data["not_duplicates"]
+                           if isinstance(pair, list) and len(pair) == 2 and all(isinstance(x, str) for x in pair)}
+            for pair in d.get("not_duplicates") or []:
+                if not isinstance(pair, list) or len(pair) != 2 or not all(isinstance(x, str) for x in pair):
+                    continue
+                key = tuple(sorted(pair))
+                if key not in known_pairs:
+                    S.data["not_duplicates"].append(list(key))
+                    known_pairs.add(key)
             S.save()
             self.send_json({"ok": True, "added": added, "skipped": len(incoming) - added})
             return True
