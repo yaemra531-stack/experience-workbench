@@ -364,20 +364,75 @@ function renderDetail() {
     ${e.status === 'inbox' ? '' : `<div class="block how"><div class="block-label">快速复用</div><div class="block-body">${e.reuse ? reuseMd(e.reuse) : '<span class="missing" data-fill="reuse">＋ 补充快速复用</span>'}</div></div>`}
     ${e.how ? block('how', '旧版做法', e.how, 'how', '') : ''}
     ${e.raw ? `<details class="raw" ${e.status === 'inbox' || !e.conclusion || (ts.length && matchQ({ conclusion: e.raw, tags: [] }, ts)) ? 'open' : ''}><summary>原始记录</summary><div class="block-body">${ts.length ? hlMd(e.raw, ts) : md(e.raw)}</div></details>` : ''}
-    <details class="raw" ${ts.length && e.prompt && matchQ({ conclusion: e.prompt, tags: [] }, ts) ? 'open' : ''}><summary>提示词</summary><div class="block-body">${e.prompt ? renderPrompts(e.prompt, isTrash) : (isTrash ? '暂无提示词' : '<span class="missing" data-fill="prompt">＋ 添加提示词</span>')}${!isTrash && e.prompt ? '<div style="margin-top:10px"><button class="btn" data-fill="prompt">编辑或添加提示词</button> <button class="btn" data-act="copyPrompt">复制全部</button></div>' : ''}</div></details>
+    <details class="raw" id="promptPane" ${ts.length && e.prompt && matchQ({conclusion:e.prompt, tags:[]}, ts) ? 'open' : ''}><summary>提示词</summary><div class="block-body">${promptVersionHtml(e, isTrash)}</div></details>
     ${simHtml}${histHtml}
   </div>`;
   if (fresh) $('.detail', el).classList.add('rise');
 }
-function promptParts(text) {
-  const value = String(text || '');
-  const starts = [...value.matchAll(/^(?:#{1,6}\s*)?提示词\s*\d+(?:[-－.]\d+)*(?:\s*[：:]|\s*$)/gm)].map(match => match.index);
-  if (starts.length < 2) return [value];
-  if (value.slice(0, starts[0]).trim()) starts.unshift(0);
-  return starts.map((start, index) => value.slice(start, starts[index + 1] ?? value.length).trim()).filter(Boolean);
+function promptVersionHtml(entry, isTrash) {
+  const series = entry.prompt_series || [];
+  const copy = (g, v, label) => `<button class="btn" data-pcopy="${v}" data-group="${g}">${label}</button>`;
+  const diff = (g, v) => v ? `<button class="btn" data-pdiff="${v}" data-group="${g}">看本次改动</button>` : '';
+  const meta = v => [v.at && fmtDate(v.at, true), v.note].filter(Boolean).map(esc).join(' · ');
+  return `${isTrash ? '' : '<button class="btn" data-pnew>＋ 添加提示词</button>'}
+    ${series.map((group, i) => {
+      const versions = group.versions;
+      const last = versions.length - 1;
+      const revision = versions[last];
+      const history = versions.slice(0, last).map((v, j) => `<details><summary>V${j + 1} ${meta(v)}</summary>
+        ${copy(i, j, '复制此版')} ${diff(i, j)}${reuseMd(v.text)}</details>`).reverse().join('');
+      const html = `<div class="prompt-item"><strong>${esc(group.name)} · V${last + 1}</strong> <small>${meta(revision)}</small>
+        <div class="row">${copy(i, last, '复制最新版')} ${isTrash || group.archived ? '' : `<button class="btn" data-pedit="${i}">迭代新版</button>`} ${diff(i, last)}</div>
+        ${reuseMd(revision.text)}
+        ${last ? `<details><summary>历史版本（${last}）</summary>${history}</details>` : ''}</div>`;
+      return group.archived ? `<details><summary>已归档 · ${esc(group.name)}</summary>${html}</details>` : html;
+    }).join('')}${series.filter(g => !g.archived).length > 1 ? '<button class="btn" data-act="copyPrompt">复制全部</button>' : ''}`;
 }
-function renderPrompts(text, isTrash) {
-  return promptParts(text).map((part, index) => `<div class="prompt-item">${reuseMd(part)}${!isTrash ? `<button class="btn" data-copy-prompt-part="${index}">复制这条提示词</button>` : ''}</div>`).join('');
+
+function openPromptRevision(entry, index) {
+  const group = index == null ? null : entry.prompt_series[index];
+  const original = group?.versions.at(-1).text || '';
+  const number = (group?.versions.length || 0) + 1;
+  let saved = false;
+  const modal = openModal(`<h3>${group ? esc(group.name) + ' · 迭代新版' : '添加提示词'}</h3>
+    <div class="editor">${group ? '' : '<label class="field">提示词名称<input id="pName" type="text" placeholder="例如：拆解文章"></label>'}
+    <label class="field">完整提示词<textarea id="pText" rows="13"></textarea></label>
+    ${group ? '<label class="field">改动说明（选填）<input id="pNote" type="text"></label>' : ''}</div>
+    <div class="actions"><button class="btn" id="pCancel">取消</button><button class="btn primary" id="pSave">保存为 V${number}</button></div>`, {wide:true, onClose: () => {
+    const changed = input.value !== original || $('#pName', modal)?.value || $('#pNote', modal)?.value;
+    return saved || !changed || confirm('放弃尚未保存的提示词？');
+  }});
+  const input = $('#pText', modal);
+  input.value = original;
+  ($('#pName', modal) || input).focus();
+  $('#pCancel', modal).onclick = closeModal;
+  const save = $('#pSave', modal);
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      const result = await api('POST', '/api/entries/' + entry.id + '/prompts', {
+        index, base: number - 1, original, name: $('#pName', modal)?.value || '',
+        text: input.value, note: $('#pNote', modal)?.value || ''
+      });
+      upsertLocal(result.entry);
+      saved = true;
+      closeModal();
+      renderAll();
+      const pane = $('#promptPane');
+      if (pane) { pane.open = true; pane.scrollIntoView({block:'start'}); }
+      toast('已保存 V' + number);
+    } catch (err) { toast(err.message, true); }
+    finally { save.disabled = false; }
+  };
+}
+
+async function showPromptDiff(entry, index, version) {
+  const {changes} = await api('GET', `/api/entries/${entry.id}/promptdiff/${index}/${version}`);
+  const lines = (label, list) => list.length ? `<p><b>${label}</b></p><pre class="pre-md">${esc(list.join('\n'))}</pre>` : '';
+  const modal = openModal(`<h3>${esc(entry.prompt_series[index].name)} · V${version} → V${Number(version) + 1}</h3>
+    ${changes.map(c => lines('修改前', c.before) + lines('修改后', c.after)).join('') || '<p>仅换行格式变化</p>'}
+    <div class="actions"><button class="btn" id="pClose">关闭</button></div>`, {wide:true});
+  $('#pClose', modal).onclick = closeModal;
 }
 function sopMd(text) {
   return md(String(text).replace(/^(\s*\d+[.)、]\s+)(?!\*\*)([^：:\n]{1,50})([：:])/gm, '$1**$2**$3'));
@@ -479,7 +534,7 @@ function editorHtml() {
       <button type="button" class="btn" id="reparseRaw">从原始记录重新识别</button>
       ${d.raw ? `<div class="raw-helper-tip">点击下面的句子，可插入到上面正在编辑的栏目里</div><div class="raw-helper" id="rawHelper">${sentenceSpans(d.raw)}</div>` : ''}
       <textarea id="fRaw" style="margin-top:8px;${d.raw ? 'min-height:70px' : ''}" placeholder="可粘贴聊天片段、读书摘录或当时的原话">${esc(d.raw)}</textarea></div>
-    <details class="raw" ${S.editing.focus === 'prompt' ? 'open' : ''}><summary>提示词</summary><div class="field" style="margin-top:10px"><div class="sub">可连续添加多条，每条另起一行写「提示词2-1：」「提示词2-2：」等标题，保存后可分别复制。</div><textarea id="fPrompt" aria-label="提示词" placeholder="把这条经验对应的提示词保存在这里">${esc(d.prompt || '')}</textarea></div></details>
+    <details class="raw" ${S.editing.focus === 'prompt' ? 'open' : ''}><summary>提示词</summary><div class="field" style="margin-top:10px"><div class="sub">${e ? '在经验详情的「提示词」中添加或迭代版本。' : '首次保存后，可在经验详情中添加和迭代版本。'}</div><textarea id="fPrompt" ${e ? 'readonly' : ''} aria-label="提示词" placeholder="把这条经验对应的提示词保存在这里">${esc(d.prompt || '')}</textarea></div></details>
     <div id="editSims"></div>
     <div class="editor-actions">
       <button class="btn primary big" id="btnSave">保存 <kbd style="color:inherit;border-color:currentColor;background:transparent">Ctrl/⌘ + Enter</kbd></button>
@@ -574,6 +629,7 @@ async function saveEdit() {
   try {
     let e;
     if (ed.id) {
+      delete d.prompt; // Existing prompts are saved separately as revisions.
       const cur = byId(ed.id);
       if (cur.status === 'inbox' && d.conclusion.trim()) d.status = 'active';
       e = (await api('PUT', '/api/entries/' + ed.id, d)).entry;
@@ -1151,8 +1207,18 @@ function bind() {
     const c = ev.target.closest('[data-id]'); if (c) selectEntry(c.dataset.id);
   });
   $('#detail').addEventListener('click', async (ev) => {
-    const promptCopy = ev.target.closest('[data-copy-prompt-part]');
-    if (promptCopy) { try { await navigator.clipboard.writeText(promptParts(byId(S.selectedId)?.prompt)[Number(promptCopy.dataset.copyPromptPart)]); toast('已复制这条提示词'); } catch (_) { toast('复制失败，请手动选择文字', true); } return; }
+    const promptButton = ev.target.closest('[data-pnew],[data-pedit],[data-pcopy],[data-pdiff]');
+    if (promptButton) {
+      const e = byId(S.selectedId);
+      const data = promptButton.dataset;
+      try {
+        if ('pnew' in data) openPromptRevision(e, null);
+        else if ('pedit' in data) openPromptRevision(e, Number(data.pedit));
+        else if ('pdiff' in data) await showPromptDiff(e, data.group, data.pdiff);
+        else { await navigator.clipboard.writeText(e.prompt_series[data.group].versions[data.pcopy].text); toast('已复制完整提示词'); }
+      } catch (err) { toast(err.message, true); }
+      return;
+    }
     const copy = ev.target.closest('[data-copy-code]'); if (copy) { try { await navigator.clipboard.writeText(copy.parentElement.querySelector('code').textContent); toast('已复制'); } catch (_) { toast('复制失败，请手动选择文字', true); } return; }
     const a = ev.target.closest('[data-act]'); if (a) { act(a.dataset.act).catch((e) => toast(e.message, true)); return; }
     const g = ev.target.closest('[data-goto]'); if (g) { ev.preventDefault(); const id = g.dataset.goto; const x = byId(id); if (x && !inView(x, S.view)) { S.view = inView(x, 'trash') ? 'trash' : 'all'; renderNav(); renderList(); } selectEntry(id); return; }

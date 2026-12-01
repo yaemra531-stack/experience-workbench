@@ -4,6 +4,7 @@
 启动：python3 server.py        然后打开 http://127.0.0.1:5178
 数据：data/experiences.json   （自动备份到 data/backups/）
 """
+import difflib
 import json
 import os
 import re
@@ -166,6 +167,52 @@ def make_entry(d):
     return e
 
 
+def legacy_prompts(text):
+    """Read the existing numbered format without guessing historical dates."""
+    if not text.strip():
+        return []
+    heading = r"^(?:#{1,6}[ \t]*)?(提示词[ \t]*\d+(?:[-－.]\d+)*)(?:[ \t]*[：:]|[ \t]*$)"
+    markers = list(re.finditer(heading, text, re.M))
+    parts = []
+    start = 0
+    name = "提示词"
+    for marker in markers:
+        if text[start:marker.start()].strip():
+            parts.append((name, text[start:marker.start()].rstrip("\n")))
+        start = marker.start()
+        name = marker[1]
+    parts.append((name, text[start:]))
+    return [{"name": n, "versions": [{"text": t}]} for n, t in parts]
+
+
+def prompt_view(e):
+    if "prompt_series" in e or not e.get("prompt"):
+        return e
+    return dict(e, prompt_series=legacy_prompts(e["prompt"]))
+
+
+def sync_prompt_text(e, text):
+    # Markdown imports and entry-history restores still supply a plain string.
+    series = e["prompt_series"]
+    active = [g for g in series if not g.get("archived")]
+    for g in active:
+        g["archived"] = True
+    for incoming in legacy_prompts(text):
+        body = incoming["versions"][0]["text"]
+        group = next((g for g in active if g["versions"][-1]["text"] == body), None)
+        if not group:
+            group = next((g for g in active if g["name"] == incoming["name"]), None)
+        if group is None and len(series) == len(active) == 1:
+            group = active[0]
+        if group is None:
+            series.append(incoming)
+            continue
+        active.remove(group)
+        group.pop("archived", None)
+        if group["versions"][-1]["text"] != body:
+            group["versions"].append({"text": body, "at": now_iso()})
+
+
 def snapshot(e):
     return {k: e.get(k) for k in ("conclusion", "why", "how", "raw", "prompt", "tags", "type", "status", "system", "scene", "sop", "reuse", "source")} | {"at": e.get("updated")}
 
@@ -179,6 +226,10 @@ def update_entry(e, patch, keep_history=True):
     if keep_history and content_changed:
         e.setdefault("history", []).append(snapshot(e))
         e["history"] = e["history"][-HISTORY_KEEP:]
+    if "prompt" in patch and ("prompt_series" in e or e.get("prompt")) and patch["prompt"] != e["prompt"]:
+        if "prompt_series" not in e:
+            e["prompt_series"] = legacy_prompts(e["prompt"])
+        sync_prompt_text(e, patch["prompt"])
     e.update(patch)
     e["updated"] = now_iso()
     return True
@@ -416,7 +467,7 @@ class Handler(SimpleHTTPRequestHandler):
             backups = sorted(BACKUP_DIR.glob("experiences-*.json")) if BACKUP_DIR.exists() else []
             self.send_json({
                 "ok": True,
-                "entries": S.data["entries"],
+                "entries": [prompt_view(e) for e in S.data["entries"]],
                 "not_duplicates": S.data["not_duplicates"],
                 "config": CONFIG,
                 "info": {
@@ -435,6 +486,57 @@ class Handler(SimpleHTTPRequestHandler):
             e = make_entry(d)
             S.data["entries"].append(e)
             S.save()
+            self.send_json({"ok": True, "entry": prompt_view(e)})
+            return True
+
+        diff = re.fullmatch(r"/api/entries/([\w-]+)/promptdiff/(\d+)/(\d+)", path)
+        if diff and method == "GET":
+            e = S.get(diff[1])
+            groups = prompt_view(e).get("prompt_series", []) if e else []
+            index, version = int(diff[2]), int(diff[3])
+            if index >= len(groups) or not 0 < version < len(groups[index]["versions"]):
+                self.send_json({"ok": False, "error": "版本不存在"}, 404)
+                return True
+            versions = groups[index]["versions"]
+            before, after = (versions[v]["text"].splitlines() for v in (version - 1, version))
+            changes = []
+            for op, a, b, c, d in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+                if op != "equal":
+                    changes.append({"before": before[a:b], "after": after[c:d]})
+            self.send_json({"ok": True, "changes": changes})
+            return True
+
+        if m and method == "POST" and m.group(2) == "prompts":
+            e = S.get(m.group(1))
+            data = self.read_json()
+            if not e or e.get("status") not in ("active", "inbox"):
+                self.send_json({"ok": False, "error": "该经验无法编辑"}, 409)
+                return True
+            groups = prompt_view(e).get("prompt_series", [])
+            index = data.get("index")
+            text = data.get("text", "")
+            name = data.get("name", "").strip()
+            if not text.strip() or (index is None and not name):
+                self.send_json({"ok": False, "error": "请填写名称和提示词正文"}, 400)
+                return True
+            if index is None:
+                group = {"name": name, "versions": []}
+                groups.append(group)
+            elif (not isinstance(index, int) or not 0 <= index < len(groups)
+                  or groups[index].get("archived") or len(groups[index]["versions"]) != data.get("base")
+                  or groups[index]["versions"][-1]["text"] != data.get("original")):
+                self.send_json({"ok": False, "error": "提示词已有更新，请复制草稿后刷新再试"}, 409)
+                return True
+            else:
+                group = groups[index]
+                if text == group["versions"][-1]["text"]:
+                    self.send_json({"ok": False, "error": "正文相同，请修改后再保存"}, 400)
+                    return True
+            group["versions"].append({"text": text, "at": datetime.now().astimezone().isoformat(timespec="seconds"), "note": data.get("note", "").strip()})
+            e["prompt_series"] = groups
+            e["prompt"] = "\n\n".join(g["versions"][-1]["text"] for g in groups if not g.get("archived"))
+            e["updated"] = now_iso()
+            S.save()
             self.send_json({"ok": True, "entry": e})
             return True
 
@@ -445,7 +547,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return True
             update_entry(e, self.read_json())
             S.save()
-            self.send_json({"ok": True, "entry": e})
+            self.send_json({"ok": True, "entry": prompt_view(e)})
             return True
 
         if m and method == "POST" and m.group(2) in ("trash", "restore"):
@@ -465,7 +567,7 @@ class Handler(SimpleHTTPRequestHandler):
                 e.pop("trashed_at", None)
             e["updated"] = now_iso()
             S.save()
-            self.send_json({"ok": True, "entry": e})
+            self.send_json({"ok": True, "entry": prompt_view(e)})
             return True
 
         if m and method == "DELETE" and not m.group(2):
@@ -495,7 +597,7 @@ class Handler(SimpleHTTPRequestHandler):
             src["merged_into"] = tgt["id"]
             src["updated"] = now_iso()
             S.save()
-            self.send_json({"ok": True, "entry": tgt, "source": src})
+            self.send_json({"ok": True, "entry": prompt_view(tgt), "source": prompt_view(src)})
             return True
 
         if method == "POST" and path == "/api/not-duplicate":
