@@ -100,7 +100,7 @@
 - **当前判断：** 待实践。`;
   const templates = { topic: ['解法', topicTemplate], tryout: ['上手', tryoutTemplate], idea: ['想法', ideaTemplate], case: ['拆案例', shortTemplate] };
   // 栏目：名称要和战略看板 strategy.js 里的栏目一致
-  const COLUMNS = ['观点', '尝鲜', '干货', '拆解'];
+  const COLUMNS = ['观点', '尝鲜', '干货', '感受'];
   const COLUMN_ALIASES = {'想法观察':'观点','新东西上手':'尝鲜','痛点解法':'干货','深度内容':'干货','文章':'拆解'};
   const columnName = value => COLUMN_ALIASES[value] || value || '';
   const COLUMN_TEMPLATE = { '干货': 'topic', '尝鲜': 'tryout', '观点': 'idea' };
@@ -111,7 +111,7 @@
   const importFormat = `标题：填写选题钩子
 参考视频链接：
 状态：待实践
-栏目：观点 / 尝鲜 / 干货 / 拆解（选一个）
+栏目：观点 / 尝鲜 / 干货 / 感受（选一个）
 欲望标签：懒 / 怕 / 贪 / 面子 / 爽好奇 / 被说中（选一个）
 正文：
 ${topicTemplate}`;

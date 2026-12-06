@@ -6,9 +6,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TYPES = ['短线', '长线']; // 兼容原有存储和导出
-const SYSTEMS = ['观点', '尝鲜', '干货', '拆解'];
+const SYSTEMS = ['观点', '尝鲜', '干货', '感受'];
 const category = e => SYSTEMS.includes(e.system) ? e.system : '未分类';
-const SYSTEM_COLOR = {'观点':'var(--system-viewpoint)', '尝鲜':'var(--system-tryout)', '干货':'var(--system-guide)', '拆解':'var(--system-analysis)', '未分类':'var(--system-unclassified)'};
+const SYSTEM_COLOR = {'观点':'var(--system-viewpoint)', '尝鲜':'var(--system-tryout)', '干货':'var(--system-guide)', '感受':'var(--system-analysis)', '未分类':'var(--system-unclassified)'};
 const SOURCES = ['聊天', '阅读', '学习', '实践', '导入', '其他'];
 
 async function api(method, url, body) {
@@ -160,7 +160,7 @@ function inView(e, v) {
   switch (v) {
     case 'inbox': return e.status === 'inbox';
     case 'all': return e.status === 'active' || e.status === 'inbox';
-    case '观点': case '尝鲜': case '干货': case '拆解': case '未分类': return (e.status === 'active' || e.status === 'inbox') && category(e) === v;
+    case '观点': case '尝鲜': case '干货': case '感受': case '未分类': return (e.status === 'active' || e.status === 'inbox') && category(e) === v;
     case 'todo': return e.status === 'active' && incomplete(e);
     case 'trash': return e.status === 'trashed' || e.status === 'merged';
     default: return false;
@@ -517,7 +517,7 @@ function editorHtml() {
     <div class="detail-toolbar"><b style="font-size:15px">${e ? (e.status === 'inbox' ? '整理这条想法' : '编辑经验') : '新经验'}</b>
       <span class="spacer"></span><span style="font-size:12px;color:var(--ink-3)">只写你真正想到的，空着也没关系</span></div>
     <div class="row">
-      <select class="inline" id="fSystem" aria-label="系统"><option value="">未分类</option>${SYSTEMS.map(s => `<option ${d.system === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <select class="inline" id="fSystem" aria-label="系统"><option value="">未分类</option>${d.system === "拆解" ? '<option value="拆解" selected>未分类（原拆解）</option>' : ""}${SYSTEMS.map(s => `<option ${d.system === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
       <input class="inline" id="fSource" aria-label="来源" placeholder="来源：哪次实践 · 日期" value="${esc(d.source || '')}">
       <div class="tag-input" id="tagInput">${d.tags.map((t) => `<span class="tag">${esc(t)}<button data-rmtag="${esc(t)}">×</button></span>`).join('')}
         <input id="fTag" list="tagList" placeholder="${d.tags.length ? '' : '加标签，回车确认'}"><datalist id="tagList">${allTags().map((t) => `<option value="${esc(t)}">`).join('')}</datalist></div>
@@ -678,7 +678,7 @@ function openStructuredPaste() {
     <h3>粘贴并匹配格式</h3>
     <div class="sub">识别后直接填入对应栏目；原始记录和提示词保留，最后点「保存」。</div>
     <details open><summary>查看可用格式</summary><pre class="pre-md">## 一句话结论
-- 系统: 观点 / 尝鲜 / 干货 / 拆解
+- 系统: 观点 / 尝鲜 / 干货 / 感受
 - 来源: 哪次实践 · 日期
 
 ### 属于哪个系统，为什么

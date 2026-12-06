@@ -256,7 +256,7 @@ def parse_section(title, body_lines, title_is_heading=True):
         "conclusion": conclusion.strip(),
         "why": f["why"],
         "how": f["how"],
-        "system": meta.get("system") if meta.get("system") in ("观点", "尝鲜", "干货", "拆解") else "",
+        "system": meta.get("system") if meta.get("system") in ("观点", "尝鲜", "干货", "感受", "拆解") else "",
         "scene": f["scene"],
         "sop": f["sop"],
         "reuse": f["reuse"],

@@ -135,7 +135,7 @@ def clean_entry_input(d):
             elif k == "type":
                 v = v if v in mdlib.TYPES else "短线"
             elif k == "system":
-                v = v if v in ("观点", "尝鲜", "干货", "拆解") else ""
+                v = v if v in ("观点", "尝鲜", "干货", "感受", "拆解") else ""
             elif k == "status":
                 v = v if v in ("inbox", "active", "trashed", "merged") else "active"
             else:
@@ -370,7 +370,7 @@ def build_markdown_files(store, scope, ids=None, include_inbox=True):
     groups = select_for_export(store, scope, ids, include_inbox)
     if scope == "all":
         entries = [entry for group in groups.values() for entry in group]
-        systems = ("观点", "尝鲜", "干货", "拆解", "未分类")
+        systems = ("观点", "尝鲜", "干货", "感受", "未分类")
         categorized = {name: [] for name in systems}
         for entry in entries:
             system = entry.get("system")
