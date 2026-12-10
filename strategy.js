@@ -1,4 +1,4 @@
-/* 每天执行清单 & 标题/红黑榜看板：把「每天 4 步口令」「起标题速查」「红黑榜 R01–R07 & B01–B05」「进度与实测复盘」钉在双工作台侧栏，每天首次打开自动弹出。
+/* 每天执行清单 & 目标规则看板：把「每天 5 步口令」「当前目标与规则」「三种模板与避坑清单」钉在双工作台侧栏，每天首次打开自动弹出。
    只读展示，不改动经验数据（experience-workbench-data-v1）和创作数据（creation-workbench-v1）。 */
 (() => {
   'use strict';
@@ -6,297 +6,206 @@
   // ===== 内容配置（改这里）=====
   const STRATEGY = {
     publishedCount: 37,
-    nextNo: '0038',
-    lastUpdated: '2026-12-10',
-    name: '每天怎么发 5～10 条（先定标题，再批量出稿）',
+    lastUpdated: '2026-12-09',
+    name: '每天怎么发 5～10 条',
+    goal: '一年在抖音发满 1000 条 AI 观察（现在目标每天 5～10 条）',
     target: 1000,
     perDay: '5～10 条',
     startDate: '2026-11-26',
+    systemStartNo: '第 33 条',
     checkpointEvery: 100,
-    metrics: '第一句话点击率（播放量）+ 点赞/评论互动（满意 80% 就发）',
-
-    // Tab 1：每天 4 步口令（发给 AI 的原文保持准确路径与指令，界面说明用大白话）
-    launchpad: [
+    principles: [
+      '多发并不会导致限流，关键看内容有没有踩中当下热点、有没有说到普通人心坎里；多发才能更快摸出规律。',
+      '前 32 条已经发完，新流程从第 33 条开始正式计数；草稿、测试和废稿不算数。',
+      '满意 80% 就直接发，只要不碰红线、版式清楚，就不要反复抠细节拖延发布。',
+    ],
+    metrics: '点赞数 + 评论数（满意 80% 就发，不用单条数据否定自己）',
+    // 每天内容的两个来源
+    gears: [
       {
-        step: '01',
-        title: '查低粉爆款的第一句话 + 挑 2 个今天能连打的热话题',
-        target: 'Codex',
-        targetKind: 'codex',
-        timing: '每天最多做 1 次',
-        hint: '先确保 ego lite 浏览器已打开（没开就双击 briefs/open-radar.command），点右侧复制发给 Codex。它会去抓 8～10 条小号高赞爆款的开头第一句话，并给你挑出今天最值得“一鱼三吃”的 2 个热话题和标签。',
-        prompt: `请先读取 /Users/curry/Projects/AI不难用-1000条创作实验 下的 brain/facts.md、brain/voice.md、skills/topic-radar/SKILL.md 和 skills/fast-remix/SKILL.md。
-使用 Ego 浏览器插件只读巡检已打开的 /Applications/ego lite.app（禁调默认 Chrome、禁点蝉妈妈达人详情扣额度、禁碰时政娱乐），按最新「抖音版 BlueV 雷达」抓取今日弹药：
-1. 【抓低粉爆款第一句话（BlueV Viral）】：在抖音热点宝「热门视频/低粉爆款（科技科普 · 近1～3天）」及抖音搜索核心 AI 词（一天/一周内高赞）中，扒回 8～10 条低粉高赞爆款的「第一句话/标题原句 + 点赞评论数」，分析今天算法最买账哪种开头钩子；
-2. 【抓今日热话题与剪刀差数据（BlueV Topics）】：扫热点宝科技科普飙升话题榜前 5、巨量算数实时/飙升科技词、蝉妈妈科普/财经黑马榜前 10，并检索配套权威数据或争议实测；
-3. 【输出 2 个“一鱼三吃”母话题方案】：结合有效官方激励话题，挑出今天最值得连打的 2 个热门话题（每个话题给出换 2～3 种母壳 R01/R02/R03 的切角线索）。
-相关截图存至 briefs/today/radar-今天日期/，报告写入 briefs/today/radar-今天日期/summary.md，并同步生成 briefs/today/今天日期-今日标签池.md（严格区分页面原始事实与创作建议，严禁编造数据）。`,
+        badge: '来源一 · 早上查热点',
+        cadence: '每天最多 1 次 · 3～5 分钟',
+        title: '从三个榜单看今天大家在聊什么',
+        summary: '用 ego lite 浏览器保持登录，让 Codex 自动读取三个榜单，结合官方活动话题和自己的真实体验找选题，顺便把今天要带的话题标签存下来。',
+        points: [
+          '抖音热点宝：只看近 1 天点赞特别高的科技科普号，以及飙升话题前 5 名。',
+          '巨量算数：看实时热点和飙升热点里的科技/商业词，抄 4～5 个当话题标签。',
+          '蝉妈妈免费版：先点「科普」或「财经」过滤无关内容，只看前 10 名，不要点进达人详情页（会扣完免费次数）。',
+        ],
       },
       {
-        step: '02',
-        title: '先挑标题（5 选 1）+ 用 2 个热话题批量出 5 条',
-        target: 'Antigravity',
-        targetKind: 'agy',
-        timing: '主力出稿窗口',
-        hint: '把口令发给 Antigravity：先用 2 个热话题排出 5～6 条计划（同一个话题换 2～3 种模板打）；每条动笔前先给你 5 个带悬念的标题挑 1 个，挑完再直接出备忘录或 3:4 黑底对比图。',
-        prompt: `请按顺序完整读取：
-1. brain/me.md、brain/voice.md、brain/facts.md、brain/taste.md、brain/red-black.md
-2. skills/fast-remix/SKILL.md
-3. briefs/today/ 下今天的 radar summary 与今日标签池
-
-进入【一鱼三吃 · 标题先行批量生产模式】：
-1. 先从今天报告里帮我敲定 2 个核心热话题，排出一份 5～6 条的「一鱼三吃」作战清单（同一个话题分别换 R01 一句话分享 / R02 过来人拆台 / R03 暗黑 3:4 一张图看懂连打）；
-2. 【铁律】每做一条前，必须先按 brain/voice.md 的 4 大高胜率钩子（结合今天抓回的低粉爆款句式）给我 5 个带悬念缺口的「第一句话/标题」（10～13字，绝不把结论说死）；
-3. 我挑中标题并补半句真体验后：备忘录直接出一屏定稿；暗黑 3:4 对比图直接套 skills/fast-remix/templates/ 调 scripts/render-card.sh 导出 1200×1600 PNG，配好直给结论的外文案与今日标签。`,
-      },
-      {
-        step: '03',
-        title: '隔天贴播放量截图：登记编号 + 淘汰废标题',
-        target: 'Antigravity',
-        targetKind: 'agy',
-        timing: '隔 1～2 天做 1 次',
-        hint: '截一张抖音主页九宫格播放量图发给 Antigravity，让它顺手把新发的作品登记进总表编号，并直接告诉你哪句标题跑赢了、哪句垫底了、以后怎么避开。',
-        prompt: `读取 brain/voice.md、brain/taste.md 和 works/INDEX.md。
-这是我最新已发布作品的主页播放量截图：
-1. 先按图片上的编号/顺序把新作品标题与当前播放量归档进 works/INDEX.md；
-2. 重点对比本批作品的「第一句话（标题）」，告诉我哪几句跑赢了均值、赢在哪个钩子，哪几句垫底、犯了什么病，并把新验证的高点击/低点击标题原句提案更新到 brain/voice.md 或 brain/proposed/今天日期.md。`,
-      },
-      {
-        step: '04',
-        title: '平时刷抖音：随手丢图练网感（可选）',
-        target: 'Antigravity',
-        targetKind: 'agy',
-        timing: '随时消遣 · 只拆不写',
-        hint: '平时刷到小号爆款截图随手丢给 Antigravity，说说你猜它为什么火，它用 2～3 句话总结好开头和人性需求存进红黑榜，不塞草稿打断你。',
-        prompt: `读取 brain/red-black.md 和 skills/fast-remix/SKILL.md。
-进入【红黑榜练网感模式】：我随手丢刷到的低粉爆款截图 + 我猜它为什么火，你用 2～3 句话拆透它的「第一句话钩子」和「人性需求×关键词」登记进 brain/red-black.md，不塞草稿、不强求硬套。`,
+        badge: '来源二 · 攒案例 + 批量出稿',
+        cadence: '每天主要靠这块出量',
+        title: '平时随手存案例，想写的时候找素材直接出稿',
+        summary: '把“平时刷抖音存案例”和“集中写稿”分开，刷的时候只存不写；准备出稿前让 Codex 去找现成素材，再交给 Antigravity 批量写成稿或做成图。',
+        points: [
+          '平时刷到好帖子或烂帖子，随手发给 AI 存进红黑榜，先不写稿。',
+          '准备出稿前，让 Codex 按三种模板去网上找今天能用的提示词、反常识实测和真实数据图。',
+          '把素材和早上抓的话题标签交给 Antigravity，批量生成备忘录文字或黑底对比图。',
+        ],
       },
     ],
-
-    // Tab 2：第一句话定 80% 生死（同步自 brain/voice.md）
-    titleRule: {
-      headline: '同样版式只换第一句话，播放能差 10～16 倍（9904 vs 603、6265 vs 632）',
-      sub: '铁律：10～13 字、站普通观众得失视角、留半个悬念缺口。每写一条必须先出 5 个标题挑 1 个，再写正文。',
-      goodHooks: [
-        {
-          no: '钩子 1',
-          name: '亲测翻车 / 死心悬念',
-          desc: '先抛出自己亲手试完后的强烈情绪或惨痛结果，但不说具体怎么翻的，勾人点进来看原因。',
-          examples: [
-            { title: '试完 AI 全自动，我彻底死心了', stat: '6265 播（昨日最高）' },
-          ],
-        },
-        {
-          no: '钩子 2',
-          name: '痛点找平替 / 省事占便宜',
-          desc: '戳中大家正在头疼的麻烦或用不上的门槛，直接告诉他“我找到了更省事的替代方案”。',
-          examples: [
-            { title: '抖音 CLI 昙花一现，我找了个平替', stat: '4149 播' },
-            { title: '做抖音最烦的活，全给 AI 了', stat: '1630 赞 / 1002 藏' },
-          ],
-        },
-        {
-          no: '钩子 3',
-          name: '偷窥暗规则 / 反差狠数字',
-          desc: '用“暗规则”“绝大多数”“活不过 30 天”制造信息差或强烈反差，让人忍不住想确认自己中没中招。',
-          examples: [
-            { title: '表达高手的十条暗规则', stat: '9904 播（历史标杆）' },
-            { title: '绝大多数 AI 应用根本活不过 30 天', stat: '2223 播' },
-          ],
-        },
-        {
-          no: '钩子 4',
-          name: '普通人切身利益疑问',
-          desc: '替普通人问出他心里本来就想问、跟自己装备/钱包直接挂钩的问题。',
-          examples: [
-            { title: '老电脑也能玩 AI 吗？', stat: '4792 播' },
-          ],
-        },
-      ],
-      badHooks: [
-        {
-          tag: '死穴 1 · 632 播教训',
-          name: '把结论说死 + 站生产者视角',
-          example: '《人人都能用 AI 量产，「做出来」已经不值钱了》',
-          stat: '0036 · 仅 632 播',
-          why: '像总结陈词一样把答案全说完了，没有点开的悬念；而且站在创作者/行业视角说话，普通观众觉得跟我没关系。',
-        },
-        {
-          tag: '死穴 2 · 603 播教训',
-          name: '干巴说明书 / 老师上课式提问',
-          example: '《AI 听不懂，问题在哪？》',
-          stat: '0031 · 仅 603 播（比同版式 9904 播低 16 倍）',
-          why: '像教程目录或老师点名提问，既没有切身利益钩子，也没有好奇缺口，路人一眼划走。',
-        },
-      ],
-      extraAvoid: '同时避开：冷冰冰的行业报告腔（如“装了 100 个 AI 应用，一个月后只剩不到 1 个”）和绕弯子的文艺比喻（如“99% 的 AI 神器成了电子健身卡”）。',
-    },
-
-    // Tab 3：红榜 R01–R07（人性需求 × 特征关键词索引）
-    redShells: [
-      {
-        code: 'R01',
-        name: '一句话分享',
-        status: '常驻模板（已发 1 条）',
-        statusKind: 'active',
-        sample: '外网提示词单图（3660赞 / 3626藏）',
-        need: '贪便宜 / 懒省事（3 秒白捡现成工具）',
-        keywords: ['#零阅读成本', '#拿来即用', '#广告语砸脸', '#冲高收藏'],
-        formula: '开头 12～16 字直接说清最爽的一个好处，换行直接贴能复制的提示词/开关，不写废话铺垫。',
-        aiAngle: '所有好用的提示词、指令、开关统一用这个模板直出。',
-      },
-      {
-        code: 'R02',
-        name: '过来人拆台',
-        status: '常驻模板（已发 1 条）',
-        statusKind: 'active',
-        sample: '黄仁勋谈废除末位淘汰',
-        need: '防被割 / 听真话（烦透吹牛说教，想听踩坑实话）',
-        keywords: ['#反常识拆台', '#零爹味认错', '#算返工傻账', '#冲信任评论'],
-        formula: '先说“我也跟风试过但踩坑了” → 拿出权威实测 → 打一个生活比喻 → 算清多费多少时间 → 1 句加粗总结。',
-        aiAngle: '拆穿大家跟风吹捧但真干活很坑的 AI 玩法（已发《试完 AI 全自动，我彻底死心了》6265 播）。',
-      },
-      {
-        code: 'R03',
-        name: '一张图看懂',
-        status: '常驻模板（已发 2 条）',
-        statusKind: 'active',
-        sample: 'FT 对比图 & 本号历史爆款（5560赞）',
-        need: '模糊痛感被一眼证实（替我说出心里话）',
-        keywords: ['#1秒替千字', '#痛感具象化', '#一刀定性', '#暗黑3x4卡'],
-        formula: '黑底 3:4 对比图：两行居中带悬念/狠定性标题 + 极简重绘中文对比图 + 底部大白话结论（外文案直接给结论）。',
-        aiAngle: '有权威真实数据反差时用本地模板 3 秒出图（注意标题留悬念、站普通人视角）。',
-      },
-      {
-        code: 'R04',
-        name: '不信邪自测闯关',
-        status: '待用',
-        statusKind: 'ready',
-        sample: '豆包播报听写汉字（39.7万赞 / 160.4万转）',
-        need: '低门槛好胜心 + 拉朋友下水（社交考卷欲）',
-        keywords: ['#零门槛参与', '#不信邪自测', '#社交考卷', '#冲裂变转发'],
-        formula: '极简场景让观众以为很简单，结果一测就翻车，不信邪看到底并转发给朋友考他。',
-        aiAngle: '豆包生活陪练玩法，或 3 秒自测卡“哪段是 AI 写的 / 你哪项能力被 AI 养废了”。',
-      },
-      {
-        code: 'R05',
-        name: '神类比黑话词典',
-        status: '待用',
-        statusKind: 'ready',
-        sample: '婚姻 = 炒股 列表（1.9万赞 / 2.9万转）',
-        need: '纯找乐子 / 自嘲消遣（不想上课，只想看神吐槽）',
-        keywords: ['#好玩不费脑', '#跨界神类比', '#自嘲嘴替', '#冲好友转发'],
-        formula: '顶部一个脑洞大等式（A = B）+ 15～20 行左列日常状态 = 右列红绿标签神吐槽（可直接用黑底 3:4 模板）。',
-        aiAngle: '黑底 3:4 图做《用 AI 干活 = 带实习生》或《各大模型性格 = 职场同事人设》。',
-      },
-      {
-        code: 'R06',
-        name: '3 秒吃瓜 / 惨痛故事钩',
-        status: '待用',
-        statusKind: 'ready',
-        sample: '原创控诉 AI（8470赞）+ 月亏百万（2847赞）',
-        need: '窥私吃瓜 / 看别人栽跟头避险',
-        keywords: ['#吃瓜猎奇', '#惨痛数字', '#行业嘴替', '#前3秒锁完播'],
-        formula: '第一句话零寒暄直砸冲突：[极短时间 + 亏掉/搞砸的具体数字] 或 “AI 时代做 XX 太难了”。',
-        aiAngle: '自己在 AI 订阅/折腾上真交过的冤枉钱账单，或 AI 洗稿泛滥下写原创真话的真实处境。',
-      },
-      {
-        code: 'R07',
-        name: '30 秒平替三卖点',
-        status: '待用（出镜优先）',
-        statusKind: 'video',
-        sample: '29 秒出镜推 Grokbot（2.9万赞 / 1.9万藏）',
-        need: '怕掉队又怕折腾 / 求零门槛抄近道',
-        keywords: ['#求平替活路', '#零折腾门槛', '#3点直给卖点', '#出镜冲粉藏'],
-        formula: '“用不上高门槛 A/B 的，一定要试 C” + 1-2-3 一口气讲完网络/付费/省事三个大白话卖点（30 秒收工）。',
-        aiAngle: '真人出镜首选：测到低门槛真香工具/平替时，30 秒直接讲透 3 个最省事的点。',
-      },
-    ],
-
-    // 黑榜 B01–B05（避坑清单）
-    blackRules: [
-      {
-        code: 'B01',
-        label: '端着说话 / 只喊一小撮人',
-        bad: '硬凹播音腔；开口只喊“宝妈必看”“女生经济独立”或只有程序员懂的偏门词。',
-        defense: '小号别一开头把路人盘劝退，要聊普通人都有共鸣的痛点，像聊天一样说话。',
-      },
-      {
-        code: 'B02',
-        label: '居高临下说教 / 灌鸡汤',
-        bad: '“不要喝奶茶”“一切都是最好的安排”“不学 AI 就会被淘汰”等教人做人的废话。',
-        defense: '没人刷抖音是为了挨骂听大道理；只讲自己亲手试过的体验和具体办法。',
-      },
-      {
-        code: 'B03',
-        label: '不看热点，自顾自写日记',
-        bad: '不看今天大家在聊什么，脑子里想到啥发啥（0025 仅 30 赞 0 评论）。',
-        defense: '小号破圈必须借当下热点或官方话题东风，哪怕套模板也要挂今天的热词。',
-      },
-      {
-        code: 'B04',
-        label: '拖沓寒暄 / 自我感动汇报',
-        bad: '慢吞吞开头“太开心了，终于有 100 粉丝了……”。',
-        defense: '陌生路人 0.5 秒没看到好处或悬念就划走，第一句直接抛结果/反差，进度只放末尾落款。',
-      },
-      {
-        code: 'B05',
-        label: '没结果硬当导师 / 空讲道理',
-        bad: '自己刚起步就居高临下“教大家怎么做自媒体”，满嘴空洞方法论。',
-        defense: '严守“亲手实测玩家”视角，只摆自己刚测的数据和真实经历，绝不装导师。',
-      },
-    ],
-
-    // Tab 4：0033～0037 最新实测播放复盘（同步自 works/INDEX.md）
-    recentWorks: [
-      { no: '0035', date: '12-09', title: '试完 AI 全自动，我彻底死心了', fmt: '备忘录 (R02)', views: '6265 播', level: 'top', note: '当日最高！第一人称惨痛故事悬念钩' },
-      { no: '0033', date: '12-09', title: '抖音 CLI 昙花一现，我找了个平替', fmt: '备忘录', views: '4149 播', level: 'good', note: '连续剧二段击 + 痛点平替利益钩' },
-      { no: '0034', date: '12-09', title: '四句话，逼 AI 给你提效 100 倍', fmt: '备忘录 (R01)', views: '2865 播', level: 'mid', note: '直给好处钩，阅读成本归零' },
-      { no: '0037', date: '12-09', title: '绝大多数 AI 应用根本活不过 30 天', fmt: '暗黑3:4图 (R03)', views: '2223 播', level: 'mid', note: '反差狠数字 + 贴近普通人装 App 体感' },
-      { no: '0036', date: '12-09', title: '人人都能用 AI 量产「做出来」已经不值钱了', fmt: '暗黑3:4图 (R03)', views: '632 播', level: 'low', note: '垫底复盘：结论说满缺悬念 + 偏生产者视角' },
-    ],
-
-    // 四步循环简表
-    loopSteps: [
-      { step: '① 扒低粉爆款第一句话', desc: 'Codex 每天 1 次扫热点宝低粉爆款和抖音热搜，扒回 8～10 条小号高赞标题原句，不学大V靠老粉硬推的平庸标题。' },
-      { step: '② 2 个热话题“一鱼三吃”', desc: '不东一榔头西一棒子，每天锁定 2 个真热话题，每个话题换 2～3 种模板（R01/R02/R03）连打，直接撑起 5～6 条日更。' },
-      { step: '③ 标题 5 选 1 再批量出稿', desc: '每条先出 5 个 10～13 字带悬念标题挑 1 个，挑完再填正文（一屏备忘录或 1200×1600 暗黑 3:4 对比图）。' },
-      { step: '④ 隔天九宫格优胜劣汰', desc: '隔 1～2 天贴一张主页播放量截图，自动登记总表编号，留下高播放标题句式、淘汰 600 播废标题。' },
-    ],
-
+    // 发出去的两种形式
     formats: [
       {
         tag: '形式一 · 黑底备忘录',
         title: '单张一屏黑底备忘录截图',
+        shells: '适合：R01 一句话分享 / R02 过来人拆台',
         specs: [
-          '严格一张图一屏看完（绝不放两张图）',
-          '标题 10～13 字留悬念；正文 180～220 字、6 短段',
-          '全文只加粗 1 句核心判断，末尾落款「— 写完 1000 条 AI 观察 · XX/1000」',
+          '必须一张图一屏看完，不发两张图。',
+          '标题 10～13 字，正文 180～220 字、分 6 小段左右。',
+          '全文只加粗 1 句最核心的话，末尾写「— 写完 1000 条 AI 观察 · XX/1000」。',
         ],
       },
       {
         tag: '形式二 · 黑底对比图',
         title: '黑底 3:4「一张图看懂」对比图',
+        shells: '适合：R03 一张图看懂',
         specs: [
-          '固定 3:4（1200×1600）黑底配色，与备忘录主页统一',
-          '两行居中标题（去末尾逗号、无黄色、柔珊瑚红 #E85D56）',
-          '重绘极简中文对比图替观众算好倍数；外文案直接给结论不硬问',
+          '固定 3:4 尺寸（1200×1600），黑底配色，和备忘录主页风格一致。',
+          '标题两行居中、直接下结论，不要用黄色，红色用柔和的珊瑚红（#E85D56）。',
+          '去掉复杂的英文原图，直接替观众算好倍数差距；正文直接给结论，不要生硬提问。',
         ],
       },
     ],
-
+    // 四条不能碰的红线
     rules: [
-      '不碰政治：军事、时政等敏感内容一律剔除。',
-      '不吹牛、不造假：数据必须有真实出处，个人经历零虚构。',
-      '不攻击同行：绝不点名拉踩具体博主；可对大厂动作、AI 工具和行业现象客观说真话。',
-      '不用违禁/限流词：禁用“搞钱”等易限流表达，防止连累整号流量。',
+      '不碰政治：军事、时政等敏感内容一律不发。',
+      '不吹牛、不造假：数据必须有真实出处，个人经历不编造。',
+      '不攻击同行：绝不点名拉踩具体博主；可以对大厂产品、AI 工具和行业现象客观说真话。',
+      '不用违禁/限流词：禁用“搞钱”等容易被限流的词，避免影响整号流量。',
     ],
+    // 每天 5 步口令（发给 AI 的原文保持准确路径与指令，界面说明用大白话）
+    launchpad: [
+      {
+        step: '01',
+        title: '早上查热点 + 找今天的话题标签',
+        target: 'Codex',
+        targetKind: 'codex',
+        timing: '每天最多做 1 次',
+        hint: '先双击电脑里的 briefs/open-radar.command 打开 ego lite 浏览器，再点右侧复制发给 Codex，让它去热点宝、巨量算数、蝉妈妈把今天的热门和话题标签抓回来。',
+        prompt: `请先读取 /Users/curry/Projects/AI不难用-1000条创作实验 下的 brain/facts.md 和 skills/topic-radar/SKILL.md。
+使用 Ego 浏览器插件只读巡检已打开的 /Applications/ego lite.app 中三个热点页（热点宝科技科普新增点赞与飙升话题榜、巨量算数实时/飙升热点、蝉妈妈免费版黑马日榜必选科普/财经且严禁点进达人详情页）。
+将原始榜单数据与截图落盘至 briefs/today/radar-今天日期/summary.md，并结合近期有效官方话题整理生成 briefs/today/今天日期-今日标签池.md（事实与初筛判断严格分开）。`,
+      },
+      {
+        step: '02',
+        title: '平时刷抖音：存好案例和烂案例',
+        target: 'Antigravity',
+        targetKind: 'agy',
+        timing: '刷到就发 · 先不写稿',
+        hint: '刷到喜欢或讨厌的帖子，直接把截图和一句想法发给 Antigravity，让它只总结好在哪/差在哪并存起来，不直接写稿打断你。',
+        prompt: `读取 brain/me.md、brain/voice.md、brain/facts.md、brain/taste.md、brain/red-black.md 和 skills/fast-remix/SKILL.md。
+进入【红黑榜喂料入库模式】：接下来我丢截图/文案 + 红或黑的半句直觉，你只做 2～3 句话底层基因拆解并登记进 brain/red-black.md，绝不直接塞整篇草稿打断我节奏。准备好回我一句即可。`,
+      },
+      {
+        step: '03',
+        title: '写稿前：让 Codex 去找今天的素材',
+        target: 'Codex',
+        targetKind: 'codex',
+        timing: '准备集中出稿前做 1 次',
+        hint: '把口令发给 Codex，让它按我们的三种模板，去网上找今天能用的三类素材：1）好用的 AI 提示词；2）大家都在吹但其实很坑的做法；3）有真实数据的对比图。',
+        prompt: `请先读取 /Users/curry/Projects/AI不难用-1000条创作实验 下的 brain/facts.md、brain/red-black.md、skills/fast-remix/SKILL.md 以及 briefs/today/ 下今天的看盘 summary 与今日标签池。
+使用 Ego 浏览器插件在 /Applications/ego lite.app 中只读检索（禁调默认 Chrome、禁点蝉妈妈详情、禁碰时政娱乐），专门为三大常驻母壳捞今日鲜活素材：
+1. 配 R01【一句话分享】：外网高赞、拿来即用的短提示词或 AI 实战指令；
+2. 配 R02【过来人拆台】：近期大家跟风吹捧、但真干活极易踩坑的 AI/创作伪共识（带近期实测或论文支撑更佳）；
+3. 配 R03【一张图看懂（暗黑3:4对比图）】：有权威真实数据出处的极端反差/剪刀差图表或统计报告。
+截图存至 briefs/today/candidates-今天日期/，汇总写入 briefs/today/candidates-今天日期.md（严格区分页面事实与切角建议，绝不编造数据）。`,
+      },
+      {
+        step: '04',
+        title: '写稿和做图：直接生成今天要发的内容',
+        target: 'Antigravity',
+        targetKind: 'agy',
+        timing: '主要出稿窗口',
+        hint: '把口令发给 Antigravity，让它从刚找的素材里挑 3～5 个最容易火的：帮你写成一屏备忘录文字，或者直接生成 3:4 黑底对比图，顺便配好文案和话题标签。',
+        prompt: `请按顺序完整读取：
+1. brain/me.md、brain/voice.md、brain/facts.md、brain/taste.md、brain/red-black.md
+2. skills/fast-remix/SKILL.md
+3. briefs/today/ 下今天的标签池与 candidates-今天日期.md
 
+用抖音爆款编辑视角（警惕过度防御、防黑榜 B01-B03）帮我直接拍板今天最能爆的 3～5 条候选：
+- 选定 R01【一句话分享】或 R02【过来人拆台】后，结合我给的半句真经历直出一屏深色备忘录定稿；
+- 选定 R03【一张图看懂】后，严格按一刀狠定性标题 + skills/fast-remix/templates/ 暗黑克制 3:4 模板，调 scripts/render-card.sh 直接导出 1200×1600 高清成图，并配好“不硬提问、直给有用结论”的抖音外文案与今日标签。`,
+      },
+      {
+        step: '05',
+        title: '发完收工：登记今天发了哪几条',
+        target: 'Antigravity',
+        targetKind: 'agy',
+        timing: '发完抖音后 1 分钟',
+        hint: '发完抖音后，把今天发了几条、每条标题是什么发给 Antigravity，让它帮你登记到 1000 条总表里编号，并把今天改过的要求记下来。',
+        prompt: `读取 brain/AGENTS.md 和 works/INDEX.md。
+我今天已在抖音实际发布了以下作品（按发布先后顺序）：
+[在这里随口报一下今天发了几条、分别是什么标题]
+请帮我按全局唯一编号正式登记进 works/INDEX.md 和 brain/projects/douyin-1000.md；如果今天对话里有重复纠正过的要求，按夜间复盘规范整理到 brain/proposed/今天日期.md 待我审批。`,
+      },
+    ],
+    // 三种最容易火的模板（红榜）
+    redShells: [
+      {
+        code: 'R01',
+        name: '一句话分享',
+        format: '黑底备忘录 · 容易拿收藏',
+        formula: '开头用 12～16 字直接说清楚能带来什么好处，换行直接贴上能复制用的提示词或操作方法。',
+        win: '不用看长篇大论，3 秒就能拿到现成的好处，观众最愿意顺手收藏；外网高赞背书更有说服力。',
+        avoid: '开头不要写三四十字的铺垫废话，说完好处直接换行给干货。',
+      },
+      {
+        code: 'R02',
+        name: '过来人拆台',
+        format: '黑底备忘录 · 容易引共鸣',
+        formula: '先说“大家都在吹的做法我也试过，结果踩坑了” → 拿出权威实测数据 → 打一个生活比喻 → 算清楚多费多少时间 → 最后 1 句加粗总结。',
+        win: '先承认自己踩过坑，像朋友聊天不像说教；字数控制在 180～225 字、分 6 小段。',
+        avoid: '不要居高临下教人做事，不要空谈大道理，必须写自己真实试过的细节。',
+      },
+      {
+        code: 'R03',
+        name: '一张图看懂',
+        format: '黑底 3:4 对比图（1200×1600）',
+        formula: '两行居中的直接结论标题 + 重画一张极简中文对比图 + 底部一句大白话结论（正文也直接给结论）。',
+        win: '把大家心里模糊的感觉直接画成强烈对比，1 秒看懂；用本地模板 3 秒就能直接导出高清图。',
+        avoid: '标题不要像行业报告一样冷冰冰，不要绕弯打文艺比喻，不要重复图里已有数字，全图不用黄色，正文不要硬提问。',
+      },
+    ],
+    // 三条必须避开的坑（黑榜）
+    blackRules: [
+      {
+        code: 'B01',
+        label: '端着说话 / 只喊一小撮人',
+        bad: '硬凹不自然的播音腔；标题一上来就只喊“宝妈必看”“女生经济独立”或只有程序员懂的偏门技术词。',
+        defense: '小号不要一开头就把大部分路人劝退，要聊普通人都有共鸣的痛点，像平时聊天一样自然说话。',
+        counter: '可以反着吐槽：为什么很多人用 AI 写完还是没人看？因为还在用十年前的老套口号。',
+      },
+      {
+        code: 'B02',
+        label: '居高临下说教 / 灌鸡汤',
+        bad: '“不要喝奶茶”“一切都是最好的安排”“不学 AI 就会被淘汰”这种教人做人的废话。',
+        defense: '没人刷抖音是为了挨骂听大道理；只讲自己亲手试过的真实体验和具体办法。',
+        counter: '可以反着吐槽：劣质 AI 文章最爱干的事，就是居高临下教人做人、灌鸡汤。',
+      },
+      {
+        code: 'B03',
+        label: '不看热点，自顾自写日记',
+        bad: '不看今天大家在聊什么，脑子里想到啥发啥（之前第 25 条就是这样，几乎没有互动）。',
+        defense: '小号想有流量必须借当下热点或官方话题的东风，就算套模板写，也要挂上今天大家正在聊的话题。',
+        counter: '可以反着聊：日更没流量不是不够努力，而是把抖音当朋友圈写，没看大家在关注什么。',
+      },
+    ],
     // 保留旧四系统用于兼容本浏览器已实践作品统计
     columns: [
       { name: '观点', role: '我对 AI 的真实反应' },
       { name: '尝鲜', role: '替你先玩新东西' },
       { name: '干货', role: '教程、测评、速查卡' },
       { name: '感受', role: '抓日常微小困惑' },
+    ],
+    desires: [
+      { name: '懒', heart: '能少干就少干', hook: '直接复制就能用' },
+      { name: '怕', heart: '怕落后、怕吃亏、怕踩坑', hook: '别人吹爆的做法其实最坑' },
+      { name: '贪', heart: '省钱、白嫖、花小钱办大事', hook: '把顶级 AI 打成白菜价' },
+      { name: '面子', heart: '拿出去显得懂行厉害', hook: '一张图看懂行业差距' },
+      { name: '爽 / 好奇', heart: '没见过的强烈对比效果', hook: '3 秒出图省掉半天功夫' },
+      { name: '被说中', heart: '心里模糊的感受被点破', hook: '绝大多数 AI 应用只是次抛' },
     ],
   };
   // ===== 内容配置到此为止 =====
@@ -370,11 +279,11 @@
   }
 
   function cardHtml(p) {
-    return `<button class="north-star" type="button" data-ns-open title="打开每天 4 步口令与起标题速查">
+    return `<button class="north-star" type="button" data-ns-open title="打开每天 5 步口令和规则">
       <span class="ns-label">每天怎么干 · 快捷入口</span>
-      <span class="ns-count">已发 <b>${E(STRATEGY.publishedCount)}</b> / ${STRATEGY.target} · 下条 <b>${E(STRATEGY.nextNo)}</b></span>
+      <span class="ns-count">已发 <b>${E(STRATEGY.publishedCount)}</b> / ${STRATEGY.target} 条 · 目标每天 ${E(STRATEGY.perDay)}</span>
       <span class="ns-bar"><i style="width:${Math.max(2, p.pct).toFixed(1)}%"></i></span>
-      <span class="ns-cta">打开 4 步口令 &amp; 标题速查 →</span>${latestUpgrade() ? `<span class="ns-upgrade"><strong>今天的升级点</strong> ${E(latestUpgrade())}</span>` : ''}
+      <span class="ns-cta">打开今日步骤和口令 →</span>${latestUpgrade() ? `<span class="ns-upgrade"><strong>今天的升级点</strong> ${E(latestUpgrade())}</span>` : ''}
     </button>`;
   }
 
@@ -383,8 +292,8 @@
     return `<div class="ns-panel" data-ns-panel="launchpad" ${activeTab === 'launchpad' ? '' : 'hidden'}>
       <div class="ns-banner">
         <div>
-          <strong>每天按 01 → 04 顺序，点右侧黄色按钮复制口令，直接粘贴到新窗口就行</strong>
-          <span>口令里的日期已自动填成今天（<code>${E(d)}</code>），不用手动改。记住铁律：先挑出好标题（5 选 1），再写正文。</span>
+          <strong>每天按 01 → 05 顺序，点右侧黄色按钮复制口令，直接粘贴到新窗口就行</strong>
+          <span>口令里的日期已自动填成今天（<code>${E(d)}</code>），不用手动改。</span>
         </div>
         <span class="ns-pill-date">今天 ${E(d)}</span>
       </div>
@@ -415,86 +324,103 @@
     </div>`;
   }
 
-  function titlesTabHtml() {
-    const t = STRATEGY.titleRule;
-    return `<div class="ns-panel" data-ns-panel="titles" ${activeTab === 'titles' ? '' : 'hidden'}>
-      <div class="ns-title-hero">
-        <strong>🔥 第一句话定 80% 生死：${E(t.headline)}</strong>
-        <span>${E(t.sub)}</span>
+  function strategyTabHtml(p) {
+    return `<div class="ns-panel" data-ns-panel="strategy" ${activeTab === 'strategy' ? '' : 'hidden'}>
+      <section class="ns-sec ns-progress">
+        <div class="ns-progress-head">
+          <span>已实际发布 <b>${E(STRATEGY.publishedCount)}</b> / ${STRATEGY.target} 条（新流程从${E(STRATEGY.systemStartNo)}开始算）</span>
+          <span>目标：<strong>每天 ${E(STRATEGY.perDay)}</strong> · 更新于 ${E(STRATEGY.lastUpdated)}</span>
+        </div>
+        <span class="ns-bar big"><i style="width:${Math.max(2, p.pct).toFixed(1)}%"></i></span>
+        <div class="ns-progress-sub">
+          <span>最看重的数据：${E(STRATEGY.metrics)}</span>
+          <span>下一次集中复盘：第 ${p.next} 条</span>
+        </div>
+      </section>
+
+      <section class="ns-sec">
+        <h2>每天内容的两个来源</h2>
+        <div class="ns-two-col">
+          ${STRATEGY.gears.map(g => `
+            <div class="ns-card">
+              <div class="ns-card-top">
+                <span class="ns-tag-accent">${E(g.badge)}</span>
+                <span class="ns-card-cadence">${E(g.cadence)}</span>
+              </div>
+              <h3>${E(g.title)}</h3>
+              <p class="ns-card-desc">${E(g.summary)}</p>
+              <ul class="ns-list">${g.points.map(pt => `<li>${E(pt)}</li>`).join('')}</ul>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="ns-sec">
+        <h2>发出去的两种形式（统一黑底风格，都计入 1000 条）</h2>
+        <div class="ns-two-col">
+          ${STRATEGY.formats.map(f => `
+            <div class="ns-card ns-card-format">
+              <div class="ns-card-top">
+                <span class="ns-tag-dark">${E(f.tag)}</span>
+                <span class="ns-card-cadence">${E(f.shells)}</span>
+              </div>
+              <h3>${E(f.title)}</h3>
+              <ul class="ns-list">${f.specs.map(sp => `<li>${E(sp)}</li>`).join('')}</ul>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <div class="ns-cols">
+        <section class="ns-sec">
+          <h2>核心原则</h2>
+          <ul class="ns-list">${STRATEGY.principles.map(s => `<li>${E(s)}</li>`).join('')}</ul>
+        </section>
+        <section class="ns-sec">
+          <h2>四条不能碰的红线</h2>
+          <ul class="ns-list ns-rules">${STRATEGY.rules.map(s => `<li>${E(s)}</li>`).join('')}</ul>
+        </section>
       </div>
 
-      <section class="ns-sec">
-        <h2>✅ 4 种已验证跑出 4000～9900 播放的高胜率标题写法</h2>
-        <div class="ns-hook-grid">
-          ${t.goodHooks.map(h => `
-            <article class="ns-hook-card">
-              <div class="ns-hook-top">
-                <span class="ns-tag-accent">${E(h.no)}</span>
-                <h3>${E(h.name)}</h3>
-              </div>
-              <p class="ns-hook-desc">${E(h.desc)}</p>
-              <div class="ns-hook-examples">
-                ${h.examples.map(ex => `
-                  <div class="ns-example-row">
-                    <span class="ns-example-title">《${E(ex.title)}》</span>
-                    <span class="ns-stat-good">${E(ex.stat)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </article>
-          `).join('')}
+      <details class="ns-legacy-box">
+        <summary>备查：六种吸引人的点 &amp; 本浏览器已记录的栏目条数（共 ${p.done} 条）</summary>
+        <div class="ns-legacy-body">
+          <div class="ns-columns ns-columns-4">
+            ${STRATEGY.columns.map(c => `<div class="ns-column" data-system="${E(c.name)}"><div class="ns-column-head"><b>${E(c.name)}</b><span>${p.byColumn[c.name]} 条</span></div><em>${E(c.role)}</em></div>`).join('')}
+          </div>
+          <div class="ns-desires" style="margin-top:12px;">
+            ${STRATEGY.desires.map(d => `<div class="ns-desire"><b>${E(d.name)}</b><span>${E(d.heart)}</span><em>「${E(d.hook)}」</em></div>`).join('')}
+          </div>
         </div>
-      </section>
-
-      <section class="ns-sec">
-        <h2>❌ 2 类 600 播放死穴（起标题前先对照，犯了直接毙掉）</h2>
-        <div class="ns-two-col">
-          ${t.badHooks.map(b => `
-            <article class="ns-dead-card">
-              <div class="ns-dead-top">
-                <span class="ns-tag-warn">${E(b.tag)}</span>
-                <span class="ns-stat-bad">${E(b.stat)}</span>
-              </div>
-              <h3>${E(b.name)}</h3>
-              <p class="ns-dead-ex">${E(b.example)}</p>
-              <p class="ns-dead-why"><span>为什么没人点：</span>${E(b.why)}</p>
-            </article>
-          `).join('')}
-        </div>
-        <p class="ns-extra-avoid">${E(t.extraAvoid)}</p>
-      </section>
+      </details>
     </div>`;
   }
 
   function redBlackTabHtml() {
     return `<div class="ns-panel" data-ns-panel="redblack" ${activeTab === 'redblack' ? '' : 'hidden'}>
       <section class="ns-sec" style="margin-top:0;">
-        <h2>🔴 红榜 R01～R07 模板库（按「人性需求 × 特征关键词」直接挑）</h2>
-        <div class="ns-rb-grid">
+        <h2>🔴 三种最容易火的模板（红榜）</h2>
+        <div class="ns-shell-grid">
           ${STRATEGY.redShells.map(r => `
             <article class="ns-shell-card">
               <div class="ns-shell-head">
                 <span class="ns-code-red">${E(r.code)}</span>
-                <div class="ns-shell-title-wrap">
-                  <div class="ns-shell-title-row">
-                    <h3>${E(r.name)}</h3>
-                    <span class="ns-status-pill ns-status-${E(r.statusKind)}">${E(r.status)}</span>
-                  </div>
-                  <span class="ns-shell-fmt">参考样本：${E(r.sample)}</span>
+                <div>
+                  <h3>${E(r.name)}</h3>
+                  <span class="ns-shell-fmt">${E(r.format)}</span>
                 </div>
-              </div>
-              <div class="ns-need-box">
-                <span class="ns-need-label">人性需求</span>
-                <strong>${E(r.need)}</strong>
-                <div class="ns-kw-list">${r.keywords.map(k => `<span class="ns-kw">${E(k)}</span>`).join('')}</div>
               </div>
               <div class="ns-shell-block">
                 <label>怎么写</label>
                 <p>${E(r.formula)}</p>
               </div>
               <div class="ns-shell-block">
-                <label>怎么用在 AI 选题上</label>
-                <p>${E(r.aiAngle)}</p>
+                <label>为什么好用</label>
+                <p>${E(r.win)}</p>
+              </div>
+              <div class="ns-shell-block ns-shell-avoid">
+                <label>注意别踩坑</label>
+                <p>${E(r.avoid)}</p>
               </div>
             </article>
           `).join('')}
@@ -502,7 +428,7 @@
       </section>
 
       <section class="ns-sec">
-        <h2>⚫ 黑榜 B01～B05 避坑清单（写前自查，一条都别犯）</h2>
+        <h2>⚫ 三条必须避开的坑（黑榜）</h2>
         <div class="ns-black-list">
           ${STRATEGY.blackRules.map(b => `
             <article class="ns-black-card">
@@ -512,89 +438,11 @@
               </div>
               <p class="ns-black-bad"><span>坏例子：</span>${E(b.bad)}</p>
               <p class="ns-black-def"><span>避坑要求：</span>${E(b.defense)}</p>
+              <p class="ns-black-counter"><span>反着写思路：</span>${E(b.counter)}</p>
             </article>
           `).join('')}
         </div>
       </section>
-    </div>`;
-  }
-
-  function strategyTabHtml(p) {
-    return `<div class="ns-panel" data-ns-panel="strategy" ${activeTab === 'strategy' ? '' : 'hidden'}>
-      <section class="ns-sec ns-progress">
-        <div class="ns-progress-head">
-          <span>已实际发布 <b>${E(STRATEGY.publishedCount)}</b> / ${STRATEGY.target} 条 · 下一条正式编号 <b>${E(STRATEGY.nextNo)}</b></span>
-          <span>目标：<strong>每天 ${E(STRATEGY.perDay)}</strong> · 更新于 ${E(STRATEGY.lastUpdated)}</span>
-        </div>
-        <span class="ns-bar big"><i style="width:${Math.max(2, p.pct).toFixed(1)}%"></i></span>
-        <div class="ns-progress-sub">
-          <span>核心看重：${E(STRATEGY.metrics)}</span>
-          <span>下一次集中复盘：第 ${p.next} 条</span>
-        </div>
-      </section>
-
-      <section class="ns-sec">
-        <h2>📊 0033～0037 首日真实播放复盘（验证了“标题定 80% 生死”）</h2>
-        <div class="ns-table-wrap">
-          <table class="ns-review-table">
-            <thead>
-              <tr><th>编号</th><th>作品标题</th><th>形式</th><th>首日播放</th><th>复盘结论</th></tr>
-            </thead>
-            <tbody>
-              ${STRATEGY.recentWorks.map(w => `
-                <tr class="ns-row-${E(w.level)}">
-                  <td><code>${E(w.no)}</code></td>
-                  <td class="ns-td-title">${E(w.title)}</td>
-                  <td class="ns-td-fmt">${E(w.fmt)}</td>
-                  <td class="ns-td-views"><span class="ns-view-pill ns-view-${E(w.level)}">${E(w.views)}</span></td>
-                  <td class="ns-td-note">${E(w.note)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="ns-sec">
-        <h2>🔄 抖音版 BlueV 四步循环（怎么稳定日更 5～10 条）</h2>
-        <div class="ns-loop-grid">
-          ${STRATEGY.loopSteps.map(s => `
-            <div class="ns-loop-card">
-              <strong>${E(s.step)}</strong>
-              <p>${E(s.desc)}</p>
-            </div>
-          `).join('')}
-        </div>
-      </section>
-
-      <div class="ns-cols">
-        <section class="ns-sec">
-          <h2>发出去的两种黑底形式</h2>
-          <div class="ns-stack">
-            ${STRATEGY.formats.map(f => `
-              <div class="ns-card ns-card-format">
-                <div class="ns-card-top"><span class="ns-tag-dark">${E(f.tag)}</span></div>
-                <h3>${E(f.title)}</h3>
-                <ul class="ns-list">${f.specs.map(sp => `<li>${E(sp)}</li>`).join('')}</ul>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-        <section class="ns-sec">
-          <h2>四条不能碰的红线</h2>
-          <div class="ns-card">
-            <ul class="ns-list ns-rules">${STRATEGY.rules.map(s => `<li>${E(s)}</li>`).join('')}</ul>
-          </div>
-          <details class="ns-legacy-box">
-            <summary>备查：本浏览器四系统已实践统计（共 ${p.done} 条）</summary>
-            <div class="ns-legacy-body">
-              <div class="ns-columns ns-columns-2">
-                ${STRATEGY.columns.map(c => `<div class="ns-column" data-system="${E(c.name)}"><div class="ns-column-head"><b>${E(c.name)}</b><span>${p.byColumn[c.name]} 条</span></div><em>${E(c.role)}</em></div>`).join('')}
-              </div>
-            </div>
-          </details>
-        </section>
-      </div>
     </div>`;
   }
 
@@ -603,23 +451,21 @@
       <div class="ns-board">
         <div class="ns-header">
           <div class="ns-top">
-            <span>抖音「AI不难用」· 每天执行清单（2026-12-10 升级版）</span>
-            <span>已发 <b>${E(STRATEGY.publishedCount)} / ${STRATEGY.target}</b> · 下条 <b>${E(STRATEGY.nextNo)}</b></span>
+            <span>抖音「AI不难用」· 每天执行清单</span>
+            <span>已发 <b>${E(STRATEGY.publishedCount)} / ${STRATEGY.target}</b> 条 · 目标每天 ${E(STRATEGY.perDay)}</span>
           </div>
           <h1 class="ns-title">${E(STRATEGY.name)}</h1>
           <div class="ns-tabs" role="tablist">
-            <button class="ns-tab ${activeTab === 'launchpad' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'launchpad'}" data-ns-tab="launchpad">1. 每天 4 步口令（一键复制）</button>
-            <button class="ns-tab ${activeTab === 'titles' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'titles'}" data-ns-tab="titles">2. 起标题速查（定 80% 生死）</button>
-            <button class="ns-tab ${activeTab === 'redblack' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'redblack'}" data-ns-tab="redblack">3. 红黑榜模板（R01–R07）</button>
-            <button class="ns-tab ${activeTab === 'strategy' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'strategy'}" data-ns-tab="strategy">4. 进度与实测复盘（${E(STRATEGY.publishedCount)}/${STRATEGY.target}）</button>
+            <button class="ns-tab ${activeTab === 'launchpad' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'launchpad'}" data-ns-tab="launchpad">1. 每天 5 步口令（一键复制）</button>
+            <button class="ns-tab ${activeTab === 'strategy' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'strategy'}" data-ns-tab="strategy">2. 目标与规则（${E(STRATEGY.publishedCount)}/${STRATEGY.target}）</button>
+            <button class="ns-tab ${activeTab === 'redblack' ? 'active' : ''}" type="button" role="tab" aria-selected="${activeTab === 'redblack'}" data-ns-tab="redblack">3. 三种模板与避坑清单</button>
           </div>
         </div>
 
         <div class="ns-body">
           ${launchpadTabHtml()}
-          ${titlesTabHtml()}
-          ${redBlackTabHtml()}
           ${strategyTabHtml(p)}
+          ${redBlackTabHtml()}
         </div>
 
         <div class="ns-actions">
@@ -672,7 +518,7 @@
   let lastKey = '';
   function mount() {
     const p = progress();
-    const key = `${STRATEGY.publishedCount}|${STRATEGY.nextNo}|${p.done}|${p.todayDone}|${p.day}|${latestUpgrade()}`;
+    const key = `${STRATEGY.publishedCount}|${p.done}|${p.todayDone}|${p.day}|${latestUpgrade()}`;
     document.querySelectorAll('.sidebar').forEach(sb => {
       const brand = sb.querySelector('.brand');
       if (!brand) return;
@@ -684,7 +530,7 @@
     mountEditHint();
   }
 
-  // 创作工作台编辑短线时，在正文上方提示三条发前自检项
+  // 创作工作台编辑短线时，在正文上方提示三条检查项
   function mountEditHint() {
     const edit = document.querySelector('#creativeApp .cw-edit');
     if (!edit || !edit.querySelector('[data-field="practiceStatus"]') || edit.querySelector('.ns-check')) return;
@@ -692,9 +538,9 @@
     const field = body && body.closest('.field');
     if (!field) return;
     const tips = [
-      '① 先挑标题（5 选 1，10～13 字留悬念缺口）',
-      '② 避开 600 播死穴（不说死结论、不干巴提问）',
-      '③ 备忘录一屏 1 处加粗 / 3:4 黑底图无黄',
+      '① 备忘录一张图一屏看完（180～220 字 / 只加粗 1 句）',
+      '② 对比图标题直接下结论（不写报告腔、不绕弯子）',
+      '③ 不端着、不说教、要挂当下热点',
     ];
     field.insertAdjacentHTML('beforebegin', `<div class="ns-check"><span class="ns-check-title">发前自检</span>${tips.map(t => `<span>${E(t)}</span>`).join('')}${latestUpgrade() ? `<span><strong>今天的升级点：</strong>${E(latestUpgrade())}</span>` : ''}</div>`);
   }
