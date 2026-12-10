@@ -1,4 +1,4 @@
-/* 每日作战台 & 战略看板 —— 侧栏卡片 + 一键开火发射台 + 1+N 战略 + 红黑榜速查 */
+/* 每天执行清单 & 标题/红黑榜看板 —— 侧栏卡片 + 4 步口令 + 标题生死速查 + 红黑榜 R01–R07 + 实测复盘 */
 
 /* ---------- 侧栏卡片 */
 .north-star { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; border: 1px solid var(--line); border-left: 3px solid var(--short); background: var(--panel); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s; }
@@ -13,20 +13,20 @@
 .ns-upgrade { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-2); line-height: 1.45; overflow-wrap: anywhere; }
 .ns-upgrade strong { display: block; color: var(--long); }
 
-/* ---------- 完整作战台弹层 */
+/* ---------- 完整弹层 */
 .ns-overlay { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: rgba(21,25,30,.46); backdrop-filter: blur(4px); opacity: 0; transition: opacity .24s ease; }
 .ns-overlay.show { opacity: 1; }
-.ns-board { width: min(960px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--bg); border-radius: 18px; padding: 24px 32px 24px; box-shadow: 0 24px 80px rgba(0,0,0,.28); transform: translateY(14px) scale(.985); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ns-board { width: min(1000px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--bg); border-radius: 18px; padding: 24px 32px 24px; box-shadow: 0 24px 80px rgba(0,0,0,.28); transform: translateY(14px) scale(.985); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .ns-overlay.show .ns-board { transform: none; }
 
 .ns-header { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
 .ns-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); letter-spacing: .4px; }
 .ns-top b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.ns-title { font-family: var(--serif); font-size: 25px; line-height: 1.3; margin: 6px 0 14px; color: var(--ink); }
+.ns-title { font-family: var(--serif); font-size: 24px; line-height: 1.3; margin: 6px 0 14px; color: var(--ink); }
 
-/* ---------- 顶部三标签页 */
+/* ---------- 顶部四标签页 */
 .ns-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.ns-tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; transition: all .15s ease; }
+.ns-tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; transition: all .15s ease; }
 .ns-tab:hover { border-color: var(--ink-3); color: var(--ink); }
 .ns-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: var(--shadow); }
 @media (prefers-color-scheme: dark) {
@@ -36,7 +36,7 @@
 .ns-body { min-height: 360px; }
 .ns-panel[hidden] { display: none; }
 
-/* ---------- 发射台 Banner 与 5 步卡片 */
+/* ---------- Tab 1：4 步口令 */
 .ns-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--short-bg); border: 1px solid rgba(196,127,23,.25); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
 .ns-banner strong { display: block; font-size: 14px; color: var(--ink); }
 .ns-banner span { font-size: 12.5px; color: var(--ink-2); }
@@ -65,74 +65,122 @@
   .ns-copy-btn.copied { color: #fff; }
 }
 
-.ns-step-hint { margin: 8px 0 0 46px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.ns-step-hint { margin: 8px 0 0 46px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
 .ns-prompt-box { margin: 8px 0 0 46px; }
 .ns-prompt-box summary { cursor: pointer; font-size: 12px; color: var(--ink-3); user-select: none; }
 .ns-prompt-box summary:hover { color: var(--ink); }
 .ns-prompt-box pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--ink); }
 
-/* ---------- 战略看板区 */
+/* ---------- Tab 2：起标题速查 */
+.ns-title-hero { background: var(--short-bg); border: 1px solid rgba(196,127,23,.28); border-left: 4px solid var(--short); border-radius: 12px; padding: 14px 16px; }
+.ns-title-hero strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+.ns-title-hero span { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+.ns-hook-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ns-hook-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--ok); border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px; }
+.ns-hook-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ns-hook-top h3 { margin: 0; font-size: 15.5px; color: var(--ink); }
+.ns-hook-desc { margin: 0; font-size: 12.8px; color: var(--ink-2); line-height: 1.5; }
+.ns-hook-examples { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 4px; }
+.ns-example-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+.ns-example-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ns-stat-good { font-size: 11.5px; font-weight: 700; color: var(--ok); background: rgba(47,125,79,.12); padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.ns-dead-card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 12px; padding: 14px 15px; display: flex; flex-direction: column; gap: 6px; }
+.ns-dead-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ns-tag-warn { font-size: 11.5px; font-weight: 700; color: var(--warn); background: var(--warn-bg); padding: 2px 8px; border-radius: 99px; }
+.ns-stat-bad { font-size: 11.5px; font-weight: 700; color: var(--warn); font-variant-numeric: tabular-nums; }
+.ns-dead-card h3 { margin: 2px 0 0; font-size: 15px; color: var(--ink); }
+.ns-dead-ex { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; }
+.ns-dead-why { margin: 0; font-size: 12.8px; color: var(--ink-2); line-height: 1.5; }
+.ns-dead-why span { font-weight: 700; color: var(--warn); }
+.ns-extra-avoid { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-3); background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 9px 12px; }
+
+/* ---------- Tab 3：红黑榜 R01–R07 & B01–B05 */
+.ns-rb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ns-shell-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #E85D56; border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 9px; }
+.ns-shell-head { display: flex; align-items: flex-start; gap: 10px; }
+.ns-code-red { font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: rgba(232,93,86,.14); color: #e0524a; flex: none; }
+.ns-shell-title-wrap { flex: 1; min-width: 0; }
+.ns-shell-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.ns-shell-head h3 { margin: 0; font-size: 15px; color: var(--ink); line-height: 1.3; }
+.ns-shell-fmt { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.ns-status-pill { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.ns-status-active { background: rgba(47,125,79,.14); color: var(--ok); }
+.ns-status-ready { background: var(--panel-2); color: var(--ink-2); }
+.ns-status-video { background: var(--long-bg); color: var(--long); }
+
+.ns-need-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.ns-need-label { font-size: 11px; font-weight: 700; color: var(--short); }
+.ns-need-box strong { font-size: 12.8px; color: var(--ink); line-height: 1.4; }
+.ns-kw-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.ns-kw { font-size: 11.5px; font-family: var(--mono); padding: 1px 7px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--ink-2); }
+
+.ns-shell-block label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); margin-bottom: 2px; }
+.ns-shell-block p { margin: 0; font-size: 12.6px; color: var(--ink); line-height: 1.5; }
+
+.ns-black-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ns-black-card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+.ns-black-head { display: flex; align-items: center; gap: 8px; }
+.ns-code-black { font-family: var(--mono); font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--bg); flex: none; }
+.ns-black-head strong { font-size: 13.8px; color: var(--ink); }
+.ns-black-card p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.ns-black-card p span { font-weight: 700; color: var(--ink); }
+.ns-black-def span { color: var(--warn) !important; }
+
+/* ---------- Tab 4：进度与实测复盘 */
 .ns-sec { margin-top: 18px; }
-.ns-sec h2 { font-size: 12.5px; letter-spacing: 1px; color: var(--ink-3); font-weight: 700; margin: 0 0 10px; }
+.ns-sec h2 { font-size: 12.5px; letter-spacing: .6px; color: var(--ink-3); font-weight: 700; margin: 0 0 10px; }
 
 .ns-progress { margin-top: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .ns-progress-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
-.ns-progress-head b { font-size: 20px; color: var(--ink); }
+.ns-progress-head b { font-size: 19px; color: var(--ink); }
 .ns-progress-sub { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
 
+.ns-table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.ns-review-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.8px; }
+.ns-review-table th, .ns-review-table td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ns-review-table th { font-size: 11.5px; color: var(--ink-3); background: var(--panel-2); white-space: nowrap; }
+.ns-review-table tr:last-child td { border-bottom: 0; }
+.ns-review-table code { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.ns-td-title { font-weight: 600; color: var(--ink); min-width: 190px; }
+.ns-td-fmt { color: var(--ink-3); white-space: nowrap; }
+.ns-td-views { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ns-td-note { color: var(--ink-2); }
+.ns-view-pill { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.ns-view-top { background: rgba(47,125,79,.16); color: var(--ok); }
+.ns-view-good { background: var(--long-bg); color: var(--long); }
+.ns-view-mid { background: var(--panel-2); color: var(--ink); }
+.ns-view-low { background: var(--warn-bg); color: var(--warn); }
+
+.ns-loop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ns-loop-card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--short); border-radius: 12px; padding: 11px 14px; }
+.ns-loop-card strong { display: block; font-size: 13.8px; color: var(--ink); margin-bottom: 4px; }
+.ns-loop-card p { margin: 0; font-size: 12.6px; color: var(--ink-2); line-height: 1.5; }
+
 .ns-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ns-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--short); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ns-stack { display: flex; flex-direction: column; gap: 10px; }
+.ns-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--short); border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; }
 .ns-card-format { border-top-color: var(--accent); }
 .ns-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ns-tag-accent { font-size: 12px; font-weight: 700; color: var(--short); background: var(--short-bg); padding: 2px 9px; border-radius: 99px; }
 .ns-tag-dark { font-size: 12px; font-weight: 700; color: var(--long); background: var(--long-bg); padding: 2px 9px; border-radius: 99px; }
-.ns-card-cadence { font-size: 12px; color: var(--ink-3); }
-.ns-card h3 { margin: 0; font-family: var(--serif); font-size: 17px; color: var(--ink); line-height: 1.35; }
-.ns-card-desc { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.ns-card h3 { margin: 0; font-family: var(--serif); font-size: 16px; color: var(--ink); line-height: 1.35; }
 
-.ns-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.ns-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink); line-height: 1.55; }
+.ns-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+.ns-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 12.8px; color: var(--ink); line-height: 1.55; }
 .ns-rules li::marker { color: var(--warn); }
 
-.ns-legacy-box { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.ns-legacy-box { margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .ns-legacy-box summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-2); user-select: none; }
-.ns-legacy-body { margin-top: 12px; }
-
-.ns-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.ns-column { display: flex; flex-direction: column; gap: 3px; background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--short); border-radius: 10px; padding: 10px 12px; }
+.ns-legacy-body { margin-top: 10px; }
+.ns-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ns-column { display: flex; flex-direction: column; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--short); border-radius: 10px; padding: 9px 11px; }
 .ns-column[data-system] { border-top-color: var(--system-color); }
 .ns-column-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-.ns-column-head b { font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.ns-column-head b { font-family: var(--serif); font-size: 15px; color: var(--ink); }
 .ns-column-head span { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.ns-column em { font-style: normal; font-size: 12px; color: var(--ink-2); }
-
-.ns-desires { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ns-desire { display: flex; flex-direction: column; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
-.ns-desire b { font-family: var(--serif); font-size: 15px; color: var(--short); }
-.ns-desire span { font-size: 12.5px; color: var(--ink-2); }
-.ns-desire em { font-style: normal; font-size: 12px; color: var(--ink-3); }
-
-/* ---------- 红黑榜速查区 */
-.ns-shell-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ns-shell-card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #E85D56; border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
-.ns-shell-head { display: flex; align-items: center; gap: 10px; }
-.ns-code-red { font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: rgba(232,93,86,.14); color: #d6453e; flex: none; }
-.ns-shell-head h3 { margin: 0; font-size: 15.5px; color: var(--ink); line-height: 1.25; }
-.ns-shell-fmt { font-size: 11.5px; color: var(--ink-3); }
-.ns-shell-block label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: .5px; margin-bottom: 2px; }
-.ns-shell-block p { margin: 0; font-size: 12.8px; color: var(--ink); line-height: 1.5; }
-.ns-shell-avoid { background: var(--warn-bg); border-radius: 8px; padding: 8px 10px; }
-.ns-shell-avoid label { color: var(--warn); }
-
-.ns-black-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ns-black-card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
-.ns-black-head { display: flex; align-items: center; gap: 8px; }
-.ns-code-black { font-family: var(--mono); font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--bg); }
-.ns-black-head strong { font-size: 14px; color: var(--ink); }
-.ns-black-card p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
-.ns-black-card p span { font-weight: 700; color: var(--ink); }
-.ns-black-def span { color: var(--warn) !important; }
-.ns-black-counter span { color: var(--long) !important; }
+.ns-column em { font-style: normal; font-size: 11.8px; color: var(--ink-2); }
 
 /* ---------- 底部操作栏 */
 .ns-actions { position: sticky; bottom: -24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 -24px; padding: 14px 0 24px; background: linear-gradient(transparent, var(--bg) 35%); }
@@ -143,10 +191,8 @@
 .ns-check-title { font-weight: 700; color: var(--short); letter-spacing: 1px; }
 
 @media (max-width: 820px) {
-  .ns-board { padding: 20px 18px; }
-  .ns-title { font-size: 21px; }
-  .ns-two-col, .ns-cols, .ns-shell-grid, .ns-black-list { grid-template-columns: 1fr; }
-  .ns-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ns-desires { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ns-board { padding: 20px 16px; }
+  .ns-title { font-size: 20px; }
+  .ns-two-col, .ns-cols, .ns-hook-grid, .ns-rb-grid, .ns-black-list, .ns-loop-grid { grid-template-columns: 1fr; }
   .ns-step-hint, .ns-prompt-box { margin-left: 0; }
 }
